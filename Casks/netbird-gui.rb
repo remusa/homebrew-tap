@@ -30,10 +30,10 @@ cask "netbird-gui" do
 
   if Hardware::CPU.intel?
     url "https://github.com/netbirdio/netbird/releases/download/v0.81.3/netbird-ui_0.81.3_darwin_amd64_signed.zip"
-    sha256 "0ac46b7e2d1d6b0ec987212ed8b3bcde23976f2efb5539ac1ebc0d8052ecee06"
+    sha256 "b6d55c70a10f8270dd7e9506368fac8119e6b0514c11aed43c6f458bf249c524"
   else
     url "https://github.com/netbirdio/netbird/releases/download/v0.81.3/netbird-ui_0.81.3_darwin_arm64_signed.zip"
-    sha256 "690a266cfb15367973707f0616f0d1a9691ce026cd346ad4e4225e680e9a99a1"
+    sha256 "deaed2ee338e0426cb3d51360e5faa8168f189f9a7190b4cf2eba23dd0668943"
   end
 
   name "Netbird GUI"
