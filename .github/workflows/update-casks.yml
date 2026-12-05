@@ -84,6 +84,13 @@ jobs:
             api_url: "https://api.github.com/repos/mornyeapp/Mornye-Desktop/releases/latest"
             file: Casks/mornye.rb
             url_template: "https://github.com/mornyeapp/Mornye-Desktop/releases/download/vVERSION/Mornye-vVERSION-macos-universal.dmg"
+          # Navis: one universal macOS asset, no arm64/intel pair. Upstream also
+          # publishes an .ipa, APKs and a Linux tarball in the same release; only
+          # the macos asset matches this template.
+          - name: navis
+            api_url: "https://api.github.com/repos/Porthorion/Navis/releases/latest"
+            file: Casks/navis.rb
+            url_template: "https://github.com/Porthorion/Navis/releases/download/vVERSION/navis-vVERSION-macos.dmg"
           - name: lewitt-control-center
             api_url: "https://www.lewitt-audio.com/software/cc3-mac/latest"
             file: Casks/lewitt-control-center.rb
