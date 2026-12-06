@@ -16,6 +16,9 @@ name: Verify Cask SHAs
 #   * a cask is only rewritten when sha256 count == asset URL count, so the
 #     positional pairing is unambiguous
 #   * failed or empty downloads never produce a rewrite
+#   * a cask whose asset URL contradicts its pinned version is refused, not
+#     re-hashed - re-hashing a stale URL is how netbird-gui reported `sha256 ok`
+#     for weeks while serving v0.81.3 under `version "0.84.1"` (2026-12-06)
 #
 # Runs daily rather than weekly: a same-version re-upload has no other trigger,
 # and the daily cadence shrinks the broken-install window from a week to a day.
@@ -42,6 +45,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           token: ${{ secrets.HOMEBREW_BUMP_TOKEN }}
+
+      - name: Guard self-test
+        # Fixtures only, no network: fails the run if the version/url guard stops
+        # detecting the netbird-gui shape or starts flagging legitimate urls.
+        run: python3 .github/scripts/verify-cask-shas.py self-test
 
       - name: Discover casks with pinned SHAs
         id: find
