@@ -116,6 +116,10 @@ jobs:
             dual_arch: true
             url_template_arm64: "https://github.com/NuvioMedia/NuvioDesktop/releases/download/VERSION/Nuvio-macOS-arm64-VERSION.dmg"
             url_template_intel: "https://github.com/NuvioMedia/NuvioDesktop/releases/download/VERSION/Nuvio-macOS-x86_64-VERSION.dmg"
+          - name: keylight
+            api_url: "https://api.github.com/repos/AmoabaKelvin/keylight/releases/latest"
+            file: Casks/keylight.rb
+            url_template: "https://github.com/AmoabaKelvin/keylight/releases/download/vVERSION/Keylight-VERSION-universal.zip"
           - name: debrify
             api_url: "https://api.github.com/repos/varunsalian/debrify/releases/latest"
             file: Casks/debrify.rb
