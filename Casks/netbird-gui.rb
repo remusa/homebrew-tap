@@ -23,16 +23,23 @@
 # still installs as /Applications/Netbird UI.app because the artifact keeps its
 # target name.
 #
-# Bumping: change version + both sha256s from the upstream release assets.
+# Bumping: change version, BOTH urls and BOTH sha256s from the upstream release assets.
 # `brew livecheck --cask remusa/tap/netbird-gui` reports what upstream has.
+#
+# ORDER IS LOAD-BEARING: arm64 block first, then intel. verify-cask-shas.py pairs
+# the Nth sha256 with the Nth asset URL positionally, and update-casks.yml feeds it
+# `--sha`/`--sha-intel` in that same order. With intel first (the layout until
+# 2026-12-06) the two hashes were written into each other's block, so arm64 brew
+# failed every upgrade with "reports different checksum" and the GUI stayed on
+# 0.81.3 - which is why NetBird's VNC approval prompt could not be answered.
 cask "netbird-gui" do
   version "0.84.1"
 
-  if Hardware::CPU.intel?
-    url "https://github.com/netbirdio/netbird/releases/download/v0.81.3/netbird-ui_0.81.3_darwin_amd64_signed.zip"
+  if Hardware::CPU.arm?
+    url "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird-ui_0.84.1_darwin_arm64_signed.zip"
     sha256 "b6d55c70a10f8270dd7e9506368fac8119e6b0514c11aed43c6f458bf249c524"
   else
-    url "https://github.com/netbirdio/netbird/releases/download/v0.81.3/netbird-ui_0.81.3_darwin_arm64_signed.zip"
+    url "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird-ui_0.84.1_darwin_amd64_signed.zip"
     sha256 "deaed2ee338e0426cb3d51360e5faa8168f189f9a7190b4cf2eba23dd0668943"
   end
 
