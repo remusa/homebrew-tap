@@ -204,7 +204,8 @@ jobs:
               exit 1
             fi
             python3 .github/scripts/verify-cask-shas.py set ${{ matrix.file }} \
-              --version "$VERSION" --sha "$SHA_ARM64" --sha-intel "$SHA_INTEL"
+              --version "$VERSION" --sha "$SHA_ARM64" --sha-intel "$SHA_INTEL" \
+              --url "$URL_ARM64" --url-intel "$URL_INTEL"
           elif [[ "${{ matrix.lewitt_cc }}" == "true" ]]; then
             curl -sL -o /tmp/lewitt.pkg -A "Homebrew" "${{ matrix.api_url }}"
             NEW_SHA=$(shasum -a 256 /tmp/lewitt.pkg | awk '{print $1}')

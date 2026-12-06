@@ -185,7 +185,8 @@ def cmd_verify(path: str, apply: bool) -> int:
 
 
 def cmd_set(path: str, version: str | None, sha: str | None,
-            sha_intel: str | None, url: str | None) -> int:
+            sha_intel: str | None, url: str | None,
+            url_intel: str | None = None) -> int:
     """Rewrite a cask's version / sha256 / url regardless of formatting.
 
     update-casks.yml used `sed 's|sha256(\".*\")|...|'` and
@@ -195,6 +196,12 @@ def cmd_set(path: str, version: str | None, sha: str | None,
     re-hashed on a bump, and bambu-studio-beta's version moved while its url
     stayed on the old asset, so the cask 404'd. This does the rewrite on the
     parsed value instead, so formatting cannot defeat it.
+
+    --url-intel exists because the dual_arch branch of update-casks.yml passed
+    the version and both hashes but NO url at all, so every netbird-gui bump
+    moved the shas forward while both urls stayed on v0.81.3 — the cask claimed
+    0.84.1 and installed 0.81.3. Asset URLs are selected positionally (same rule
+    as `verify`), so a second url cannot hit `homepage` or a livecheck url.
     """
     src = open(path, encoding="utf-8").read()
     replacements: list[tuple[int, int, str]] = []
@@ -206,12 +213,22 @@ def cmd_set(path: str, version: str | None, sha: str | None,
             return 1
         replacements.append((match.start(1), match.end(1), version))
 
-    if url:
-        match = URL_RE.search(src)
-        if not match:
-            print(f"{path}: no url literal to set")
-            return 1
-        replacements.append((match.start(1), match.end(1), url))
+    url_values = [url] if url else []
+    if url_intel:
+        url_values.append(url_intel)
+    if url_values:
+        # Asset urls only, in file order — mirrors parse()/verify so the Nth url
+        # is the same one the Nth sha256 belongs to.
+        asset_matches = [
+            match for match in URL_RE.finditer(src)
+            if ASSET_RE.search(match.group(1))
+        ]
+        for index, value in enumerate(url_values):
+            if len(asset_matches) <= index:
+                print(f"{path}: no asset url #{index + 1} to set")
+                return 1
+            match = asset_matches[index]
+            replacements.append((match.start(1), match.end(1), value))
 
     sha_values = [sha] if sha else []
     if sha_intel:
@@ -236,6 +253,7 @@ def cmd_set(path: str, version: str | None, sha: str | None,
     print(f"{os.path.basename(path)}: set " + ", ".join(
         filter(None, [f"version={version}" if version else None,
                       f"url={url}" if url else None,
+                      f"url_intel={url_intel}" if url_intel else None,
                       f"sha256={sha}" if sha else None,
                       f"sha256_intel={sha_intel}" if sha_intel else None])))
     return 0
@@ -253,7 +271,7 @@ def main(argv: list[str]) -> int:
     if command == "set" and len(argv) >= 3:
         flags = argv[3:]
         values = {}
-        for flag in ("--version", "--sha", "--sha-intel", "--url"):
+        for flag in ("--version", "--sha", "--sha-intel", "--url", "--url-intel"):
             if flag in flags:
                 values[flag] = flags[flags.index(flag) + 1]
         return cmd_set(
@@ -262,6 +280,7 @@ def main(argv: list[str]) -> int:
             values.get("--sha"),
             values.get("--sha-intel"),
             values.get("--url"),
+            values.get("--url-intel"),
         )
     print(f"unknown arguments: {' '.join(argv[1:])}")
     return 2
