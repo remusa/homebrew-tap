@@ -23,6 +23,9 @@ What it refuses to do, so it can never corrupt a cask:
   * a cask is only touched when the number of literal sha256 values equals the
     number of asset URLs, so the pairing is unambiguous
   * a download that fails, or whose body is empty, never produces a rewrite
+  * a cask whose asset url carries a version other than the pinned one is refused
+    outright, because re-hashing a stale url is self-certifying — see
+    url_version_drift() for the netbird-gui case that motivated it
 
 The pairing is positional: casks list the arm64 block then the intel block, each
 with its own sha256 and url, so the Nth sha pairs with the Nth asset URL.
@@ -41,6 +44,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 CASK_GLOB = "Casks/*.rb"
 
@@ -51,6 +55,11 @@ VERSION_RE = re.compile(r'version\(?\s*"([^"]+)"')
 NO_CHECK_RE = re.compile(r"sha256\s+:no_check")
 
 ASSET_RE = re.compile(r"\.(dmg|zip|pkg|tgz|tar\.gz|tar\.xz|tar\.bz2|exe)$", re.I)
+
+# A version-looking segment inside an asset url: `v0.84.1`, `V2.3.0`, `0.84.1`.
+# At least one dot is required, so repo names carrying digits (gtk3, project 488)
+# and single-number tokens never read as a version.
+URL_VERSION_RE = re.compile(r"[vV]?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.]+)?")
 
 # sha256 of an empty body — a truncated download must never be recorded as a pin.
 EMPTY_SHA = hashlib.sha256(b"").hexdigest()
@@ -138,6 +147,39 @@ def cmd_discover() -> int:
     return 0
 
 
+def url_version_drift(parsed: dict) -> list[str]:
+    """Report asset urls whose embedded version disagrees with the pinned one.
+
+    sha256 verification cannot catch this, and that is the whole point: `verify`
+    re-hashes whatever the url points at, so a stale url is *self-certifying*. It
+    stays green while `version` claims a build the cask has not served since.
+
+    Real case (2026-12-06, netbird-gui): `version "0.84.1"` with both urls still on
+    `v0.81.3`, because update-casks.yml's dual_arch branch passed version and both
+    hashes but no url. The nightly job rewrote the sha256s to match the OLD asset
+    and printed `sha256 ok` for weeks; brew meanwhile refused the download on every
+    host (`reports different checksum`). Three `update to 0.84.x` commits, zero
+    installs.
+
+    Tolerance is deliberate, because a url is not required to carry the version:
+      * a url with no version-like segment (`OpenMessage.dmg`) is fine
+      * a prefix is fine, so a re-hosted build works: version
+        `1.1.2-606-gf64848c73` against url `v1.1.2`
+    """
+    version = parsed["version"]
+    problems: list[str] = []
+    for url in parsed["assets"]:
+        for found in URL_VERSION_RE.findall(url):
+            token = found.lstrip("vV")
+            if token == version:
+                continue
+            if version.startswith(token) or token.startswith(version):
+                continue
+            problems.append(f"{url} carries {token} but the cask pins {version}")
+            break
+    return problems
+
+
 def cmd_verify(path: str, apply: bool) -> int:
     """Check one cask, rewriting stale sha256 values when --apply is given."""
     name = os.path.basename(path)[:-3]
@@ -148,6 +190,17 @@ def cmd_verify(path: str, apply: bool) -> int:
         return 0
 
     print(f"{name}: {parsed['version']} — checking {len(parsed['assets'])} asset(s)")
+
+    # Before downloading anything: a url that has drifted from the pinned version
+    # makes the sha comparison meaningless, and --apply would then bless the stale
+    # asset. Refuse to touch the file and fail the job so a human sees it.
+    drift = url_version_drift(parsed)
+    if drift:
+        for problem in drift:
+            print(f"  version drift: {problem}")
+        print(f"{name}: stale url — refusing to re-hash (fix the url first)")
+        return 1
+
     replacements: list[tuple[int, int, str]] = []
     stale = 0
 
@@ -259,11 +312,105 @@ def cmd_set(path: str, version: str | None, sha: str | None,
     return 0
 
 
+def cmd_drift() -> int:
+    """Report version/url drift across every cask, with no downloads."""
+    bad = 0
+    for path in sorted(glob.glob(CASK_GLOB)):
+        parsed = parse(path)
+        if skippable(parsed):
+            continue
+        problems = url_version_drift(parsed)
+        if not problems:
+            continue
+        bad += 1
+        print(f"{os.path.basename(path)}: version {parsed['version']}")
+        for problem in problems:
+            print(f"  {problem}")
+    print(f"drift: {bad} cask(s) with a url that disagrees with its version")
+    return 1 if bad else 0
+
+
+def cmd_self_test() -> int:
+    """Fixtures for the url/version guard. No network, no real casks touched."""
+    cases = [
+        # name, cask body, expected number of drift reports
+        (
+            "netbird-gui 0.84.1 with v0.81.3 urls (the 2026-12-06 breakage)",
+            'cask "x" do\n  version "0.84.1"\n  if Hardware::CPU.arm?\n'
+            '    url "https://e.test/v0.81.3/ui_0.81.3_arm64.zip"\n'
+            '    sha256 "%s"\n  else\n'
+            '    url "https://e.test/v0.81.3/ui_0.81.3_amd64.zip"\n'
+            '    sha256 "%s"\n  end\nend\n' % ("a" * 64, "b" * 64),
+            2,
+        ),
+        (
+            "url carries the pinned version",
+            'cask "x" do\n  version "0.84.1"\n'
+            '  url "https://e.test/v0.84.1/ui_0.84.1.zip"\n  sha256 "%s"\n'
+            'end\n' % ("c" * 64),
+            0,
+        ),
+        (
+            "no version in the url (OpenMessage.dmg) is not drift",
+            'cask "x" do\n  version "1.2.3"\n'
+            '  url "https://e.test/OpenMessage.dmg"\n  sha256 "%s"\n'
+            'end\n' % ("d" * 64),
+            0,
+        ),
+        (
+            "re-hosted build: version 1.1.2-606-gabc vs url v1.1.2 is fine",
+            'cask "x" do\n  version "1.1.2-606-gf64848c73"\n'
+            '  url "https://e.test/releases/v1.1.2/PythonSCAD-v1.1.2.dmg"\n'
+            '  sha256 "%s"\nend\n' % ("e" * 64),
+            0,
+        ),
+        (
+            "#{version} templating resolves before the check",
+            'cask "x" do\n  version "2.3.0"\n'
+            '  url "https://e.test/v#{version}/App-v#{version}.dmg"\n'
+            '  sha256 "%s"\nend\n' % ("f" * 64),
+            0,
+        ),
+        (
+            "repo name with digits is not a version (gtk3 / 488)",
+            'cask "x" do\n  version "3.0.0"\n'
+            '  url "https://e.test/projects/488/gtk3/App-3.0.0.zip"\n'
+            '  sha256 "%s"\nend\n' % ("1" * 64),
+            0,
+        ),
+    ]
+
+    failures = 0
+    for label, body, expected in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "fixture.rb")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(body)
+            found = url_version_drift(parse(path))
+        status = "ok" if len(found) == expected else "FAIL"
+        if status == "FAIL":
+            failures += 1
+        print(f"  [{status}] {label}: {len(found)} drift(s), expected {expected}")
+        if failures and status == "FAIL":
+            for problem in found:
+                print(f"         {problem}")
+
+    print(
+        f"self-test {'OK' if not failures else 'FAILED'} "
+        f"({len(cases)} fixtures, {failures} failures)"
+    )
+    return 0 if not failures else 1
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__)
         return 2
     command = argv[1]
+    if command == "self-test":
+        return cmd_self_test()
+    if command == "drift":
+        return cmd_drift()
     if command == "discover":
         return cmd_discover()
     if command == "verify" and len(argv) >= 3:
