@@ -1,6 +1,6 @@
 cask("launchy") do
-  version("2026.9.0")
-  sha256("509ebc9bffe4ccee0333eb61e89e2fe4d50b8657746f356b39a4f19f97404d8c")
+  version("2026.10.0")
+  sha256("c236847b445e63af5e6f492a6e0a6b0967aff38ae28ab3a73285b52dd8c26691")
 
   url(
     "https://github.com/Punshnut/macos-launchy/releases/download/v#{version}/Launchy.dmg",
