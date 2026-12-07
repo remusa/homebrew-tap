@@ -83,7 +83,15 @@ jobs:
           - name: mornye
             api_url: "https://api.github.com/repos/mornyeapp/Mornye-Desktop/releases/latest"
             file: Casks/mornye.rb
-            url_template: "https://github.com/mornyeapp/Mornye-Desktop/releases/download/vVERSION/Mornye-vVERSION-macos-universal.dmg"
+            # Dual arch since 2026-12-06: upstream replaced the universal DMG with
+            # macos-arm64 / macos-x64. This entry kept its `macos-universal` template, and
+            # because the sha is computed with `curl -L -s` (no -f) the job happily hashed
+            # the 404 body, wrote it in as the pin and printed "sha256 ok" — brew then
+            # failed every upgrade with "Download failed for mornye". Both sha curls below
+            # now use -f with pipefail, so a dead asset fails the job instead.
+            dual_arch: true
+            url_template_arm64: "https://github.com/mornyeapp/Mornye-Desktop/releases/download/vVERSION/Mornye-vVERSION-macos-arm64.dmg"
+            url_template_intel: "https://github.com/mornyeapp/Mornye-Desktop/releases/download/vVERSION/Mornye-vVERSION-macos-x64.dmg"
           # Navis: one universal macOS asset, no arm64/intel pair. Upstream also
           # publishes an .ipa, APKs and a Linux tarball in the same release; only
           # the macos asset matches this template.
@@ -169,6 +177,10 @@ jobs:
       - name: Update and Push
         if: steps.check.outputs.update_needed == 'true'
         run: |
+          # pipefail so a failed download cannot be recorded as a pin: `curl ... | shasum`
+          # without it reports shasum's exit status, and a 404 body hashes fine. That is how
+          # mornye's sha became the sha256 of GitHub's error page on 2026-12-06.
+          set -o pipefail
           VERSION="${{ steps.check.outputs.version }}"
           echo "Updating ${{ matrix.name }} to v$VERSION..."
           if [[ "${{ matrix.bambu_studio_beta }}" == "true" ]]; then
@@ -179,7 +191,7 @@ jobs:
               echo "Error: Could not find macOS DMG asset."
               exit 1
             fi
-            NEW_SHA=$(curl -L -s "$DOWNLOAD_URL" | shasum -a 256 | awk '{print $1}')
+            NEW_SHA=$(curl -fsSL "$DOWNLOAD_URL" | shasum -a 256 | awk '{print $1}')
             if [ -z "$NEW_SHA" ] || [ "$NEW_SHA" == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ]; then
               echo "Error: Download failed or file is empty."
               exit 1
@@ -193,8 +205,8 @@ jobs:
           elif [[ "${{ matrix.dual_arch }}" == "true" ]]; then
             URL_ARM64=$(echo "${{ matrix.url_template_arm64 }}" | sed "s|VERSION|$VERSION|g")
             URL_INTEL=$(echo "${{ matrix.url_template_intel }}" | sed "s|VERSION|$VERSION|g")
-            SHA_ARM64=$(curl -L -s "$URL_ARM64" | shasum -a 256 | awk '{print $1}')
-            SHA_INTEL=$(curl -L -s "$URL_INTEL" | shasum -a 256 | awk '{print $1}')
+            SHA_ARM64=$(curl -fsSL "$URL_ARM64" | shasum -a 256 | awk '{print $1}')
+            SHA_INTEL=$(curl -fsSL "$URL_INTEL" | shasum -a 256 | awk '{print $1}')
             if [ -z "$SHA_ARM64" ] || [ "$SHA_ARM64" == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ]; then
               echo "Error: arm64 download failed or file is empty."
               exit 1
@@ -223,7 +235,7 @@ jobs:
             rm -f /tmp/lewitt.pkg
           else
             URL=$(echo "${{ matrix.url_template }}" | sed "s|VERSION|$VERSION|g")
-            NEW_SHA=$(curl -L -s "$URL" | shasum -a 256 | awk '{print $1}')
+            NEW_SHA=$(curl -fsSL "$URL" | shasum -a 256 | awk '{print $1}')
             if [ -z "$NEW_SHA" ] || [ "$NEW_SHA" == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" ]; then
               echo "Error: Download failed or file is empty."
               exit 1
