@@ -132,6 +132,10 @@ jobs:
             api_url: "https://api.github.com/repos/varunsalian/debrify/releases/latest"
             file: Casks/debrify.rb
             url_template: "https://github.com/varunsalian/debrify/releases/download/vVERSION/debrify-vVERSION.dmg"
+          - name: voidlink
+            api_url: "https://api.github.com/repos/remusa/VoidLink/releases/latest"
+            file: Casks/voidlink.rb
+            url_template: "https://github.com/remusa/VoidLink/releases/download/voidlink-macos-VERSION/VoidLink-VERSION-macos-arm64.zip"
     steps:
       - name: Checkout Tap
         uses: actions/checkout@v7
@@ -160,6 +164,9 @@ jobs:
             xar -xf /tmp/lewitt.pkg -C /tmp/lewitt-extract
             LATEST_VERSION=$(grep -o 'pkg-ref.*version="[^"]*"' /tmp/lewitt-extract/Distribution | grep 'LewittInstaller' | sed -E 's/.*version="([^"]*)".*/\1/')
             rm -rf /tmp/lewitt.pkg /tmp/lewitt-extract
+          elif [[ "${{ matrix.name }}" == "voidlink" ]]; then
+            RESPONSE=$(curl -s -H "Authorization: token ${{ secrets.HOMEBREW_BUMP_TOKEN }}" ${{ matrix.api_url }})
+            LATEST_VERSION=$(echo "$RESPONSE" | jq -r '.tag_name' | sed 's|^voidlink-macos-||')
           elif [[ "${{ matrix.api_url }}" == *"github.com"* ]]; then
             RESPONSE=$(curl -s -H "Authorization: token ${{ secrets.HOMEBREW_BUMP_TOKEN }}" ${{ matrix.api_url }})
             LATEST_VERSION=$(echo "$RESPONSE" | jq -r '.tag_name' | sed 's|v||')
