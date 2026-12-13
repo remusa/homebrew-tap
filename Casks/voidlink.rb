@@ -1,7 +1,7 @@
 cask("voidlink") do
-  version("1.0.0")
+  version("1.0.1")
   # Get via: curl -L [URL] | shasum -a 256
-  sha256("ab00f17b5b3cd342b4ad186fc3639c486d74b5507675b994594a480ea3dcc879")
+  sha256("4a6dce2a89c70f188b5060196740cd28528626effdca7d86fdbfd3003f78b269")
 
   url("https://github.com/remusa/VoidLink/releases/download/voidlink-macos-#{version}/VoidLink-#{version}-macos-arm64.zip")
   name("VoidLink")
