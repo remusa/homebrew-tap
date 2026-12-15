@@ -54,6 +54,19 @@ jobs:
           #   api_url: "https://api.github.com/repos/pythonscad/pythonscad/releases/latest"
           #   file: Casks/pythonscad.rb
           #   url_template: "https://github.com/pythonscad/pythonscad/releases/download/vVERSION/PythonSCAD-vVERSION.dmg"
+          # deskflow-patched: DISABLED while pinned to the fork build carrying
+          # per-computer clipboard sharing (see the note in
+          # Casks/deskflow-patched.rb). Same trap as pythonscad: upstream's
+          # latest release ("1.27.0") reads as a change from "1.27.0.1" and an
+          # active entry would rewrite the cask to the unpatched DMG.
+          #
+          # Restore by deleting the deskflow-patched cask (not by enabling
+          # this entry) once upstream ships a release containing PR #10496.
+          #
+          # - name: deskflow-patched
+          #   api_url: "https://api.github.com/repos/deskflow/deskflow/releases/latest"
+          #   file: Casks/deskflow-patched.rb
+          #   url_template: "https://github.com/deskflow/deskflow/releases/download/vVERSION/deskflow-VERSION-macos-arm64.dmg"
           - name: betterbird
             api_url: "https://www.betterbird.eu/downloads/getloc.php?os=mac-arm64&lang=en-US&version=release"
             file: Casks/betterbird.rb
