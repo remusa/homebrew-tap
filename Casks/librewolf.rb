@@ -1,8 +1,8 @@
 cask("librewolf") do
-  version("162.0-1")
+  version("162.0.1-1")
   # Get via: curl -L [URL] | shasum -a 256
   sha256(
-    "ef29717a34cfa665be44808394ff486c56cfe8a9e14c06aeb4a7bf182e499afa"
+    "c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1"
   )
 
   url(
