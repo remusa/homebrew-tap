@@ -1,14 +1,14 @@
 cask("aerion") do
-  version("0.3.6")
+  version("0.3.7")
 
   on_arm do
-    sha256("9bb613d402bdf5b8beeea65926dc2c13bb379003c08dfd138bd0750ba3aae767")
-    url("https://github.com/hkdb/aerion/releases/download/v#{version}/Aerion-darwin-arm64.zip")
+    sha256("a6525315d257b76709f6b36970f60030a3936dcf224004697c94148c181106ab")
+    url("https://github.com/hkdb/aerion/releases/download/v0.3.7/Aerion-darwin-arm64.zip")
   end
 
   on_intel do
-    sha256("800beac959a66d3e31c4af1157618b4dc6b65ce40899f99d456d0163fbeb93ea")
-    url("https://github.com/hkdb/aerion/releases/download/v#{version}/Aerion-darwin-amd64.zip")
+    sha256("49725b37f0a63359697529e27e62da262920ac7ad0629cdb7b85c1c47c20caa4")
+    url("https://github.com/hkdb/aerion/releases/download/v0.3.7/Aerion-darwin-amd64.zip")
   end
 
   name("Aerion")
