@@ -1,6 +1,6 @@
 cask("futo-notes") do
-  version("2.0.7")
-  sha256("d07d9d6599bc27278e3702c94528a21f16d606d3d5bdc2b445044636ebd099f5")
+  version("2.0.8")
+  sha256("041614ebeda92ce97c4e0dcb26eb54b19a0c1f51120e77ddfc57e43b4e34ea92")
 
   url("https://gitlab.futo.org/api/v4/projects/488/packages/generic/futo-notes/v#{version}/FUTO-Notes-#{version}-universal.dmg",
       verified: "gitlab.futo.org")
