@@ -1,5 +1,5 @@
 cask("mornye") do
-  version("5.5.1")
+  version("5.5.5")
 
   # ORDER IS LOAD-BEARING: arm64 block first, intel second. verify-cask-shas.py pairs the
   # Nth sha256 with the Nth asset url positionally, and update-casks.yml feeds it
@@ -13,13 +13,13 @@ cask("mornye") do
   # "Download failed for mornye" on every run.
   on_arm do
     # Get via: curl -L <url> | shasum -a 256
-    sha256("102188b984cb28329bd9e7f1096cd774a32a34d15220475374e13a4c61512c82")
-    url("https://github.com/mornyeapp/Mornye-Desktop/releases/download/v#{version}/Mornye-v#{version}-macos-arm64.dmg")
+    sha256("b3c20c20ca01481a20ce9532ca7720db971a6707cdf6c0bd5dd077625e857787")
+    url("https://github.com/mornyeapp/Mornye-Desktop/releases/download/v5.5.5/Mornye-v5.5.5-macos-arm64.dmg")
   end
 
   on_intel do
-    sha256("0af64d7f6c3b8df8080bef91b5bd0ba582964ded0d57ffe2fb73fe9ddaa61598")
-    url("https://github.com/mornyeapp/Mornye-Desktop/releases/download/v#{version}/Mornye-v#{version}-macos-x64.dmg")
+    sha256("e4c679498bf653559ac9317bc538da07b342531ecef017ac110f30c24a998715")
+    url("https://github.com/mornyeapp/Mornye-Desktop/releases/download/v5.5.5/Mornye-v5.5.5-macos-x64.dmg")
   end
 
   name("Mornye")
