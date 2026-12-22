@@ -89,6 +89,10 @@ jobs:
             dual_arch: true
             url_template_arm64: "https://github.com/input-leap/input-leap/releases/download/vVERSION/macOS-Apple_Silicon-debug-vVERSION.tar.gz"
             url_template_intel: "https://github.com/input-leap/input-leap/releases/download/vVERSION/macOS-x86_64-debug-vVERSION.tar.gz"
+          - name: isocast
+            api_url: "https://api.github.com/repos/anomalyco/isocast/releases/latest"
+            file: Casks/isocast.rb
+            url_template: "https://github.com/anomalyco/isocast/releases/download/vVERSION/Isocast-VERSION-arm64.dmg"
           - name: launchy
             api_url: "https://api.github.com/repos/Punshnut/macos-launchy/releases/latest"
             file: Casks/launchy.rb
