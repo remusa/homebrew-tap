@@ -93,6 +93,15 @@ jobs:
             api_url: "https://api.github.com/repos/anomalyco/isocast/releases/latest"
             file: Casks/isocast.rb
             url_template: "https://github.com/anomalyco/isocast/releases/download/vVERSION/Isocast-VERSION-arm64.dmg"
+          # graft: upstream (anomalyco/graft) publishes no releases, so this
+          # tracks the remusa/graft fork's own releases instead — the fork
+          # workflow merges upstream/main and publishes
+          # Graft-VERSION-macos-arm64.zip per HEAD. VERSION is
+          # 0.1.0-<shortsha> (tag v0.1.0-<shortsha>, updater strips the v).
+          - name: graft
+            api_url: "https://api.github.com/repos/remusa/graft/releases/latest"
+            file: Casks/graft.rb
+            url_template: "https://github.com/remusa/graft/releases/download/vVERSION/Graft-VERSION-macos-arm64.zip"
           - name: launchy
             api_url: "https://api.github.com/repos/Punshnut/macos-launchy/releases/latest"
             file: Casks/launchy.rb
