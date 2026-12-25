@@ -26,9 +26,9 @@
 # ~/Library/Application Support/graft (crates/git-core/src/persist.rs) —
 # keyed on the app name, not the bundle id.
 cask("graft") do
-  version("0.1.0-77fe9586")
+  version("0.1.0-a1703e88")
   # Get via: curl -L [URL] | shasum -a 256
-  sha256("85b1cdccfc176ae621d5e932533e3b6295eec54cd935d45ad2192536c6c311b8")
+  sha256("1ce63cab9502a7761e661df11637f1a1b1efad4e29c3b73d8443a59e301f8946")
 
   url("https://github.com/remusa/graft/releases/download/v#{version}/Graft-#{version}-macos-arm64.zip")
   name("Graft")
