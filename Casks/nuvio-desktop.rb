@@ -1,14 +1,14 @@
 cask("nuvio-desktop") do
-  version("0.1.44-beta")
+  version("0.1.45-beta")
 
   on_arm do
-    sha256("b2b1481dfd2b413d9586e7b09799e15c167adefe62794cf31f6d40341a57040a")
-    url("https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.44-beta/Nuvio-macOS-arm64-0.1.44-beta.dmg")
+    sha256("6348276e2c3e82c3c893469f8aa75342cbd0845e26829f22694996003dc30226")
+    url("https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.45-beta/Nuvio-macOS-arm64-0.1.45-beta.dmg")
   end
 
   on_intel do
-    sha256("2dc99bdff8ce2669fa7ba8b8cf891ec619a76ef45861195ba3700357e979e680")
-    url("https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.44-beta/Nuvio-macOS-x86_64-0.1.44-beta.dmg")
+    sha256("abe8ee0f0b33ef693b2743758cbdd7d3c1345e4dba33836d3c7d06a77e5c9858")
+    url("https://github.com/NuvioMedia/NuvioDesktop/releases/download/0.1.45-beta/Nuvio-macOS-x86_64-0.1.45-beta.dmg")
   end
 
   name("Nuvio")
