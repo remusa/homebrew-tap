@@ -1,7 +1,7 @@
 cask("openmessage") do
-  version("0.2.9")
+  version("0.3.0")
 
-  sha256("a0f96618f65b4ecbc7bbe005229040fd70ccaa9e760b0b48761d36a6f7bd9ad9")
+  sha256("dd867ba497d4ac92c41b4bba4f1a8164c5294461426d80a34957648a02e59a10")
 
   url("https://github.com/MaxGhenis/openmessage/releases/download/v#{version}/OpenMessage.dmg")
   name("OpenMessage")
