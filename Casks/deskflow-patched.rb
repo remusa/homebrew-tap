@@ -1,6 +1,6 @@
 # Deskflow (patched) — fork build of deskflow/deskflow adding a per-computer
 # clipboard sharing toggle (upstream PR deskflow/deskflow#10496, request #10164).
-# https://github.com/remusa/deskflow/releases/tag/v1.27.0.1
+# https://github.com/remusa/deskflow/releases/tag/v1.27.0.2
 #
 # Interim pin until upstream merges #10496 and ships a release containing it:
 # then delete this cask and go back to deskflow/homebrew-tap deskflow.
@@ -23,8 +23,8 @@
 #
 # Conflicts with the upstream cask: both install Deskflow.app.
 cask("deskflow-patched") do
-  version("1.27.0.1")
-  sha256("adfda7145adc204b1c4d7ad033ec52ed934885f8cd18097749273f6e35bb9c46")
+  version("1.27.0.2")
+  sha256("f490c0d9fe3fdcd56706973748d34e785427f3f838ddef7b991ae960cd61fd3e")
 
   url("https://github.com/remusa/deskflow/releases/download/v#{version}/deskflow-#{version}-macos-arm64.dmg")
 
