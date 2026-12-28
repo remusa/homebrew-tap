@@ -4,10 +4,16 @@
 #
 # Interim pin until upstream merges #10496 and ships a release containing it:
 # then delete this cask and go back to deskflow/homebrew-tap deskflow.
-# The update-casks.yml matrix entry is commented out for the same reason as
-# pythonscad — an active entry would see upstream's latest release ("1.27.0")
-# as a change from this pin and rewrite url/version back to the unpatched DMG.
-# No livecheck either: same downgrade bait.
+# No livecheck either: same downgrade bait if it ever pointed upstream.
+#
+# UPDATING (automated): remusa/deskflow's sync-upstream.yml workflow daily
+# replays the patch commit onto deskflow/deskflow master, builds the arm64
+# DMG and cuts a release (v<upstream release>.<n>). update-casks.yml in this
+# tap watches the FORK's releases (never upstream's — that is the downgrade
+# trap above) and bumps version/sha/url here itself. Workflow-built assets
+# are lowercase `deskflow-<version>-macos-arm64.dmg`; v1.27.0.1 was
+# hand-built and its asset is capital-`Deskflow-…`, so the url below only
+# becomes correct together with the first workflow-built version/sha bump.
 #
 # Build provenance: remusa/deskflow commit 517d38020 built on macOS arm64,
 # bundled self-contained (Qt frameworks/plugins inside the app), ad-hoc signed,
@@ -20,7 +26,7 @@ cask("deskflow-patched") do
   version("1.27.0.1")
   sha256("adfda7145adc204b1c4d7ad033ec52ed934885f8cd18097749273f6e35bb9c46")
 
-  url("https://github.com/remusa/deskflow/releases/download/v#{version}/Deskflow-1.27.0.1-macos-arm64.dmg")
+  url("https://github.com/remusa/deskflow/releases/download/v#{version}/deskflow-#{version}-macos-arm64.dmg")
 
   name("Deskflow (patched)")
   desc("Mouse and keyboard sharing with per-computer clipboard toggle")
