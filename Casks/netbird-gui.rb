@@ -33,14 +33,14 @@
 # failed every upgrade with "reports different checksum" and the GUI stayed on
 # 0.81.3 - which is why NetBird's VNC approval prompt could not be answered.
 cask "netbird-gui" do
-  version "0.86.0"
+  version "0.86.1"
 
   if Hardware::CPU.arm?
-    url "https://github.com/netbirdio/netbird/releases/download/v0.86.0/netbird-ui_0.86.0_darwin_arm64_signed.zip"
-    sha256 "97e24277d7915e514b615040d9d5a5d3fb6ed3b7a203fd6d7e9fa23086623397"
+    url "https://github.com/netbirdio/netbird/releases/download/v0.86.1/netbird-ui_0.86.1_darwin_arm64_signed.zip"
+    sha256 "30756c6366e70bacba491cf205ebd8a5fb7432bb6e403c6e62fc73c4220457a7"
   else
-    url "https://github.com/netbirdio/netbird/releases/download/v0.86.0/netbird-ui_0.86.0_darwin_amd64_signed.zip"
-    sha256 "cd519d12db686a36c44d7ac55db630687b79608497dc16dd5da3ec05beab9162"
+    url "https://github.com/netbirdio/netbird/releases/download/v0.86.1/netbird-ui_0.86.1_darwin_amd64_signed.zip"
+    sha256 "7e4395d9d19615999cc94c5fcaa34e194f8ff6bc78882e58a9dee9b9e738fa6c"
   end
 
   name "Netbird GUI"
