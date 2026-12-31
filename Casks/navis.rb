@@ -26,8 +26,8 @@
 #   brew livecheck --cask remusa/tap/navis
 #   shasum -a 256 navis-v<version>-macos.dmg
 cask("navis") do
-  version("1.5.5")
-  sha256("146f92b1262ae39312bc11b416f90d172b15882ba436ca4542b3bfddbdbc91c6")
+  version("1.5.6")
+  sha256("459a45a70da5ed8a4977d30d8a20a62a9444b8e7e2a9696378d5954153dc1e73")
 
   url("https://github.com/Porthorion/Navis/releases/download/v#{version}/navis-v#{version}-macos.dmg")
 
