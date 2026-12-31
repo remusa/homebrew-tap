@@ -28,14 +28,11 @@ pre-commit:
 commit-msg:
   commands:
     conventional-commits:
+      # {1} is the COMMIT_EDITMSG path lefthook passes in — quoted because a
+      # linked worktree's .git is a file, so .git/COMMIT_EDITMSG never exists
+      # there and the old read always saw an empty message (2026-12-31).
       run: |
-        if [ -f ".git/COMMIT_EDITMSG" ]; then
-          MSG=$(cat .git/COMMIT_EDITMSG)
-        elif [ -f ".git/msg" ]; then
-          MSG=$(cat .git/msg)
-        else
-          MSG=""
-        fi
+        MSG=$(cat "{1}")
         if ! echo "$MSG" | grep -qE '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)'; then
           echo "Error: Commit message does not follow"
           echo "conventional commits format."
