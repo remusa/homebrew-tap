@@ -106,6 +106,10 @@ jobs:
             api_url: "https://api.github.com/repos/remusa/graft/releases/latest"
             file: Casks/graft.rb
             url_template: "https://github.com/remusa/graft/releases/download/vVERSION/Graft-VERSION-macos-arm64.zip"
+          - name: izuru
+            api_url: "https://api.github.com/repos/remusa/izuru/releases/latest"
+            file: Casks/izuru.rb
+            url_template: "https://github.com/remusa/izuru/releases/download/vVERSION/izuru-VERSION-macos-arm64.tar.gz"
           - name: launchy
             api_url: "https://api.github.com/repos/Punshnut/macos-launchy/releases/latest"
             file: Casks/launchy.rb
