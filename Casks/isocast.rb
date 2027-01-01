@@ -1,7 +1,7 @@
 cask("isocast") do
-  version("0.0.18")
+  version("0.0.19")
   # Get via: curl -L [URL] | shasum -a 256
-  sha256("b5e65b55375c2125c4966efdfe1322321609219adf0d49ab07b199ca354c2f26")
+  sha256("fd4f79f87484a3ffafa4d4c0fc7b1bacd1543f6a34037eae4e66badecdbb2d8a")
 
   # Apple silicon only upstream (arm64 DMG, macOS 14+); no universal build,
   # so no on_arm/on_intel split and no intel fallback to declare.
