@@ -13,9 +13,9 @@
 # instance (https://github.com/kanbn/kan) and an API key from it.
 # Apple silicon only (Blood macOS arm64 build), macOS 15+ per Blood.
 cask("izuru") do
-  version("0.1.4")
+  version("0.1.5")
   # Get via: curl -L [URL] | shasum -a 256
-  sha256("6d8203df466c258d294fe27bb72adaa5c1d7246d0b5e79d6070a633009f9a929")
+  sha256("8496aaf566212a3d71449387461493d236f0e48a06a8e3c663bdedb170b1edd0")
 
   url("https://github.com/remusa/izuru/releases/download/v#{version}/izuru-#{version}-macos-arm64.tar.gz")
   name("Izuru")
